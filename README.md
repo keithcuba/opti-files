@@ -51,7 +51,7 @@ folder yourself:
 
 ```
 LatencyMeter.exe -DataDir C:\Tools\LatencyMeter
-LatencyMeter.exe -ExtractOnly        # just unpack the toolkit and exit
+LatencyMeter.exe -UnpackOnly        # just unpack the toolkit and exit
 ```
 
 The toolkit is only unpacked again when the exe is a newer build.

@@ -21,16 +21,19 @@
 .PARAMETER DataDir
     Use this folder as the data folder instead of the default.
 
-.PARAMETER ExtractOnly
+.PARAMETER UnpackOnly
     Create the data folder, unpack the toolkit and exit (no menu).
 
 .PARAMETER SelfPath
     For testing only: read the payload from this file instead of the
     running exe.
+
+    Note: PS2EXE reserves -extract, -debug, -wait, -end and -? on compiled
+    exes, so no parameter here may start with those names.
 #>
 param(
     [string]$DataDir,
-    [switch]$ExtractOnly,
+    [switch]$UnpackOnly,
     [string]$SelfPath
 )
 
@@ -227,7 +230,7 @@ try {
     exit 1
 }
 
-if ($ExtractOnly) { exit 0 }
+if ($UnpackOnly) { exit 0 }
 
 while ($true) {
     Write-Host ''

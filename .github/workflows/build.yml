@@ -37,7 +37,7 @@ jobs:
       - name: Smoke test (unpack into a fresh data folder)
         run: |
           $data = Join-Path $env:RUNNER_TEMP 'lm-data'
-          $p = Start-Process -FilePath .\dist\LatencyMeter.exe -ArgumentList @('-ExtractOnly', '-DataDir', "`"$data`"") -Wait -PassThru -NoNewWindow
+          $p = Start-Process -FilePath .\dist\LatencyMeter.exe -ArgumentList @('-UnpackOnly', '-DataDir', "`"$data`"") -Wait -PassThru -NoNewWindow
           if ($p.ExitCode -ne 0) { throw "LatencyMeter.exe exited with $($p.ExitCode)" }
           foreach ($f in 'Toolkit\Post Install.ps1', 'Toolkit\PhotoViewer.reg', 'Toolkit\attestation.txt', 'Toolkit\opti\Windows\1 Registry.reg', 'Toolkit\.payload-id') {
             if (-not (Test-Path -LiteralPath (Join-Path $data $f))) { throw "Missing $f" }
