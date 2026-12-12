@@ -47,8 +47,18 @@ Write-Host " Combined System Tweaks (automated run)" -ForegroundColor Cyan
 Write-Host "============================================================" -ForegroundColor Cyan
 Write-Host ""
 
-$workDir = Join-Path $env:TEMP "CombinedWinTweaks"
+# When started from LatencyMeter.exe, temp files and logs go to the portable
+# data folder (LatencyMeter\Work and LatencyMeter\Logs\<run>). Run on its
+# own, the script keeps its original behaviour (temp files in %TEMP%, no logs).
+if ($env:LATENCYMETER_WORK) {
+    $workDir = $env:LATENCYMETER_WORK
+} else {
+    $workDir = Join-Path $env:TEMP "CombinedWinTweaks"
+}
 New-Item -ItemType Directory -Path $workDir -Force | Out-Null
+
+$logDir = $env:LATENCYMETER_LOGS
+if ($logDir) { New-Item -ItemType Directory -Path $logDir -Force | Out-Null }
 
 function Invoke-Step {
     param(
@@ -67,7 +77,15 @@ function Invoke-Step {
     $path = Join-Path $workDir $FileName
     [IO.File]::WriteAllBytes($path, $bytes)
 
-    & powershell.exe -NoProfile -ExecutionPolicy Bypass -File $path
+    if ($logDir) {
+        # Each step runs in its own process, so give it its own transcript.
+        $log = Join-Path $logDir ([IO.Path]::ChangeExtension($FileName, ".log"))
+        $command = "Start-Transcript -LiteralPath '{0}' -Append | Out-Null; & '{1}'; exit `$LASTEXITCODE" -f `
+            $log.Replace("'", "''"), $path.Replace("'", "''")
+        & powershell.exe -NoProfile -ExecutionPolicy Bypass -Command $command
+    } else {
+        & powershell.exe -NoProfile -ExecutionPolicy Bypass -File $path
+    }
 }
 
 # ------------------------------------------------------------
